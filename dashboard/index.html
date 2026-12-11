@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="mark" aria-hidden="true"><span class="mark-dot"></span><span class="mark-ring"></span></div>
+    <div class="masthead-text">
+      <h1>TOKEN RADAR</h1>
+      <p class="subtitle">Pre-token protocols ranked by implied launch value</p>
+    </div>
+    <dl class="snapshot">
+      <div><dt>Snapshot</dt><dd id="asOf">—</dd></div>
+      <div><dt>Ranked</dt><dd id="countBoard">—</dd></div>
+      <div><dt>Watchlist</dt><dd id="countWatch">—</dd></div>
+      <div><dt>Early</dt><dd id="countEarly">—</dd></div>
+      <div><dt>Launched</dt><dd id="countLive">—</dd></div>
+      <div><dt>Model</dt><dd id="modelVer">—</dd></div>
+    </dl>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Views">
+  <button type="button" class="tab active" data-tab="board" id="tabBtnBoard">Ranked board</button>
+  <button type="button" class="tab" data-tab="launched" id="tabBtnLaunched">Launched — comparables</button>
+  <button type="button" class="tab" data-tab="appendix" id="tabBtnAppendix">Appendix</button>
+</nav>
+
+<main>
+  <section id="tab-board" class="panel" aria-label="Ranked board">
+    <div class="toolbar">
+      <label class="field search-field">Search
+        <input type="search" id="q" placeholder="Name or slug" autocomplete="off">
+      </label>
+      <label class="field">Category
+        <select id="fCategory"><option value="">All categories</option></select>
+      </label>
+      <label class="field">Chain
+        <select id="fChain"><option value="">All chains</option></select>
+      </label>
+      <label class="field">TVL tier
+        <select id="fTier">
+          <option value="">All tiers</option>
+          <option value="t5">≥ $500M</option>
+          <option value="t4">$150M – $500M</option>
+          <option value="t3">$50M – $150M</option>
+          <option value="t2">$10M – $50M</option>
+          <option value="t1">&lt; $10M</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="fWatch"> Watchlist only</label>
+    </div>
+    <p class="countline" id="countLine">Showing — of —</p>
+    <div class="table-wrap">
+      <table id="boardTable">
+        <thead><tr>
+          <th data-sort="rank" class="num sortable">Rank</th>
+          <th data-sort="name" class="sortable">Protocol</th>
+          <th data-sort="category" class="sortable">Category</th>
+          <th data-sort="chains" class="sortable">Chains</th>
+          <th data-sort="tvl" class="num sortable">TVL</th>
+          <th data-sort="chg" class="num sortable">7d</th>
+          <th data-sort="age" class="num sortable">Age</th>
+          <th data-sort="implied" class="num sortable">Implied value</th>
+        </tr></thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click a column header to sort. Click a row to open its detail and farm plan.</p>
+
+    <section id="detail" class="detail" hidden aria-label="Protocol detail">
+      <div class="detail-head">
+        <div>
+          <h2 id="dName">—</h2>
+          <p class="detail-sub"><span id="dSlug">—</span><span id="dBadge" class="badge" hidden>Watchlist</span></p>
+        </div>
+        <button type="button" id="dClose" class="btn">Close</button>
+      </div>
+      <dl class="facts" id="dFacts"></dl>
+      <div class="detail-grid">
+        <div class="detail-col">
+          <h3>Implied value</h3>
+          <p class="implied" id="dImplied">—</p>
+          <p class="formula">TVL × 0.25 × size × growth × maturity × chains × category</p>
+          <h3>Factor breakdown</h3>
+          <div id="dFactors"></div>
+        </div>
+        <div class="detail-col">
+          <h3>Farm plan</h3>
+          <p class="farm-meta" id="dFarmMeta">—</p>
+          <ol class="farm" id="dFarm"></ol>
+        </div>
+      </div>
+      <p class="honest">Implied value is conditional — what a launch would be worth if the protocol's record stayed as it is. It does not predict whether or when a token is issued, and no launch probability is estimated from this snapshot.</p>
+    </section>
+  </section>
+
+  <section id="tab-launched" class="panel" hidden aria-label="Launched comparables">
+    <p class="lede">These protocols already trade — shown to calibrate the model, not ranked for launch value.</p>
+    <p class="calibration" id="calibration">—</p>
+    <div class="table-wrap">
+      <table id="liveTable">
+        <thead><tr>
+          <th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th><th class="num">7d</th>
+        </tr></thead>
+        <tbody id="liveBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-appendix" class="panel" hidden aria-label="Appendix">
+    <h2>Parent suspects</h2>
+    <p>These protocols pass the snapshot-visible tests, but the house watchlist leaves them out. Most likely they are children of a protocol whose token trades, so they are listed here unranked, never on the board.</p>
+    <ul class="suspects" id="suspects"></ul>
+    <h2>Excluded by reason</h2>
+    <p>Protocols the rankability filter set aside, counted by reason.</p>
+    <table class="small-table"><thead><tr><th>Reason</th><th class="num">Count</th></tr></thead>
+    <tbody id="excludedBody"></tbody></table>
+    <p class="note" id="rankableNote">—</p>
+    <h2>Methodology</h2>
+    <p>Implied value = TVL × 0.25 × size × growth × maturity × chains × category. Size is (100M / TVL)^0.15. Growth is asymmetric — gains pay 0.004 per point, losses cost 0.008 — clamped to −50%…+100%; a null 7d change counts as 0. Maturity is 0.60 + 0.40 × (1 − e^(−age/400)); a null listed date uses the board median age, 418 days. Chains is min(1.40, 1 + 0.10 × log2(n)). Category is a runtime prior from the rankable set's own TVL medians, clamped to 0.85…1.20, and 1.00 for categories with fewer than 3 rankable members.</p>
+    <p>A protocol counts as pre-token only when the snapshot records no token for it — market cap, Gecko id and symbol all absent. The record is what is checked; nothing is assumed about a token the snapshot does not show.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Data: DefiLlama protocols snapshot, 2026-11-14. Implied values are this entry's own claim, never make.fun's.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
